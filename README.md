@@ -1,6 +1,14 @@
-# gdp-project-agent-template
+# File Sharing Server
 
-코딩 에이전트(Claude Code, Codex, OpenCode 등)에 공통으로 적용할 규칙을 담은 프로젝트 템플릿.
+사내 한 팀이 웹 브라우저에서 파일을 업로드하고, 목록을 조회하고, 다운로드할 수 있도록 설계한 서비스다.
+
+[사내 파일 공유 웹 서비스 설계안](docs/file-sharing-service.md)에서 Node.js 선택 근거,
+DB 없이 파일을 관리하는 방식과 Windows 11에서의 상시 운영 방안을 설명한다.
+
+## 코딩 에이전트 설정
+
+이 저장소는 코딩 에이전트(Claude Code, Codex, OpenCode 등)의 공통 규칙을 담은
+`gdp-project-agent-template`을 사용한다.
 
 `.agent/`와 `AGENTS.md`가 에이전트 관련 설정의 **source of truth**다. 리포지토리에는 특정
 에이전트 전용 파일을 두지 않고, 각 에이전트가 요구하는 경로는 setup 스크립트가 링크로 생성한다.
