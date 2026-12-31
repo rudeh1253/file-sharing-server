@@ -9,3 +9,11 @@
 
 # SDD workflow run records; local to each developer.
 /runs/
+
+# Application build, dependencies and local service configuration
+/app/
+/node_modules/
+/logs/
+/.env
+/FileSharing.exe
+/FileSharing.xml
