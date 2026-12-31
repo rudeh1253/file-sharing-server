@@ -2,7 +2,7 @@
 
 사내 한 팀이 웹 브라우저에서 파일을 업로드하고, 목록을 조회하고, 다운로드할 수 있도록 설계한 서비스다.
 
-서버 관리자가 [공유 폴더를 직접 지정](docs/file-sharing-service.md#공유-폴더-지정)하면
+서버 관리자가 Node.js 실행 시 `--shared-dir` 인자로 [공유 폴더를 지정](docs/file-sharing-service.md#공유-폴더-지정)하면
 팀원은 그 폴더의 기존 파일과 웹으로 올린 파일을 함께 볼 수 있다.
 [서비스 설계안](docs/file-sharing-service.md)에서 Node.js 선택 근거, DB 없이 파일을 관리하는 방식과
 Windows 11에서의 상시 운영 방안을 설명한다.

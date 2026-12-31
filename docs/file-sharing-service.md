@@ -22,25 +22,25 @@ Node.js와 [Java(Spring Boot)][spring] 모두 Windows 서비스로 운영할 수
 
 ## 공유 폴더 지정
 
-서버 관리자가 **공유할 디렉터리 하나를 직접 지정**한다. 이미 파일이 들어 있는 폴더도 사용할 수 있다.
-지정한 폴더 바로 아래의 일반 파일이 목록과 다운로드 대상이며, 새로 올린 파일도 그 위치에 저장한다.
+서버 관리자는 Node.js 애플리케이션을 실행할 때 **`--shared-dir` 인자로 공유 폴더 하나를 지정**한다.
+스크립트 이름 뒤에 `--shared-dir`과 로컬 드라이브의 [절대 경로][paths]를 차례로 쓴다.
+공백이 있는 경로는 따옴표로 묶어 하나의 인자로 전달한다.
 
-예를 들어 `D:\팀 자료\공유`를 지정하면 기존의 `D:\팀 자료\공유\회의록.pdf`가 목록에 표시된다.
-웹에서 `일정.xlsx`를 올리면 `D:\팀 자료\공유\일정.xlsx`로 저장된다. 별도 하위 폴더로 파일을 옮길 필요가 없다.
+```powershell
+node .\app\server.js --shared-dir "D:\팀 자료\공유"
+```
 
-1. 폴더 안의 파일을 모두 팀에 공유해도 되는지 확인한다. Windows 서비스 계정에 목록 조회, 파일 읽기·쓰기와
-   임시 폴더 생성 및 임시 파일 정리에 필요한 권한을 부여한다.
-2. [WinSW 설정 예시](#winsw-서비스-등록-예시)처럼 `FileSharing.xml`에서 `SHARED_DIR`의 `value`에
-   공유할 폴더의 [절대 경로][paths]를 입력한다. 로컬 드라이브 문자를 포함해야 한다.
-3. 처음 설치할 때는 서비스를 시작한다. 경로를 변경할 때는 진행 중인 전송이 끝난 뒤
-   관리자 권한으로 PowerShell을 열고 `FileSharing.exe`가 있는 폴더에서 `.\FileSharing.exe restart`를 실행한다.
+위 예시에서는 `D:\팀 자료\공유` 바로 아래의 일반 파일을 조회하고 내려받을 수 있다.
+기존 파일 `회의록.pdf`도 목록에 표시되며, 웹에서 `일정.xlsx`를 올리면 `D:\팀 자료\공유\일정.xlsx`로 저장된다.
 
+서버는 시작할 때 [`process.argv`][argv]에서 `--shared-dir` 값을 읽는다. 공유 경로는 이 인자로만 받는다.
+인자나 경로 값이 빠졌거나 상대 경로인 경우, 폴더가 없거나 접근 권한이 부족한 경우에는 원인을 로그에 남기고 시작을 중단한다.
+다른 폴더를 대신 공유하거나 지정한 경로를 자동으로 만들지 않는다. 웹 요청으로는 공유 경로를 변경할 수 없다.
+
+Windows 서비스로 실행할 때는 [WinSW 설정 예시](#winsw-서비스-등록-예시)처럼 `FileSharing.xml`의
+`<arguments>`에 같은 인자를 넣는다. 경로를 변경하려면 `--shared-dir` 뒤의 경로를 수정하고 진행 중인 전송이 끝난 뒤
+관리자 PowerShell에서 `FileSharing.exe`가 있는 폴더로 이동해 `.\FileSharing.exe restart`를 실행한다.
 재시작 후에는 새 폴더만 공유한다. 이전 폴더의 파일은 이동하거나 삭제하지 않는다.
-웹 요청으로는 공유 경로를 변경할 수 없다.
-
-서버는 시작할 때 [환경 변수][env] `SHARED_DIR`을 읽는다. 경로가 비어 있거나 상대 경로인 경우,
-지정한 폴더가 없거나 접근 권한이 부족한 경우에는 원인을 로그에 남기고 시작을 중단한다.
-다른 폴더를 대신 공유하거나 지정한 경로를 자동으로 만들지 않는다.
 
 ## SQLite 없이 파일 목록 관리하기
 
@@ -77,7 +77,7 @@ DB에 같은 정보를 중복 저장하지 않으므로 파일과 DB 사이의 �
 모든 하위 폴더는 웹 조회와 다운로드에서 제외한다. 프로그램과 설정 파일, 로그는 공유 폴더 밖에 둔다.
 
 ```text
-D:\팀 자료\공유\         SHARED_DIR
+D:\팀 자료\공유\         --shared-dir로 지정한 폴더
 ├── 회의록.pdf           기존 파일
 ├── 일정.xlsx            업로드가 끝난 파일
 └── .file-sharing-tmp\   업로드 중인 임시 파일
@@ -102,7 +102,8 @@ D:\팀 자료\공유\         SHARED_DIR
 재시작 설정은 프로세스 종료 후 복구를 돕지만, 서버가 실행 중인 채로 응답하지 않는 경우에는 별도 상태 점검이 필요하다.
 
 - 전원 연결 시 [자동 절전과 최대 절전][power]을 끄고 [업데이트 재시작][updates]은 팀 사용이 적은 시간에 예약한다.
-- 방화벽에서 사내 접속 범위를 제한한다. 서비스 계정에는 프로그램 실행과 설정 읽기를 허용하고
+- 방화벽에서 사내 접속 범위를 제한한다. 공유 폴더의 파일을 모두 팀에 공개해도 되는지 확인한다.
+- 서비스 계정에 프로그램 실행, 설정 읽기, 공유 폴더 목록 조회와 파일 읽기·쓰기, 임시 폴더 생성 및 임시 파일 정리 권한을 부여한다.
   쓰기·수정 권한은 지정한 공유 폴더와 로그 폴더로 제한한다.
 - 여유 디스크 공간과 서비스 응답을 점검한다. 공유 파일과 운영 설정을 별도 저장소에 백업하고 복원 후 다운로드까지 확인한다.
   공유 경로를 변경하면 백업 대상도 갱신한다. 임시 폴더는 백업에서 제외한다.
@@ -119,9 +120,8 @@ D:\팀 자료\공유\         SHARED_DIR
   <id>FileSharing</id>
   <name>Team File Sharing</name>
   <executable>C:\Program Files\nodejs\node.exe</executable>
-  <arguments>"%BASE%\app\server.js"</arguments>
+  <arguments>"%BASE%\app\server.js" --shared-dir "D:\팀 자료\공유"</arguments>
   <workingdirectory>%BASE%</workingdirectory>
-  <env name="SHARED_DIR" value="D:\팀 자료\공유"/>
   <startmode>Automatic</startmode>
   <onfailure action="restart" delay="10 sec"/>
   <serviceaccount>
@@ -144,9 +144,11 @@ Set-Location 'C:\file-sharing-server'
 
 ## 구현 후 확인할 사항
 
-- [ ] 한글과 공백이 있는 경로를 지정해도 기존 파일을 바로 내려받을 수 있고 새 파일도 지정한 폴더에 저장된다.
+- [ ] PowerShell에서 직접 실행할 때와 WinSW로 실행할 때 `--shared-dir "D:\팀 자료\공유"`가 같은 폴더를 가리킨다.
+- [ ] `--shared-dir`을 생략하면 환경 변수에 공유 경로가 있어도 서버가 시작되지 않는다.
+- [ ] 기존 파일을 바로 내려받을 수 있고 새 파일도 지정한 폴더에 저장된다.
 - [ ] 경로를 바꾸고 서비스를 재시작하면 이전 폴더는 웹에서 접근할 수 없고 원본 파일은 그대로 남는다.
-- [ ] 경로 누락, 상대 경로, 존재하지 않는 폴더, 권한 부족 시 다른 폴더를 공유하지 않고 시작 실패 사유를 기록한다.
+- [ ] 빈 경로, 상대 경로, 존재하지 않는 폴더, 권한 부족 시 다른 폴더를 공유하지 않고 시작 실패 사유를 기록한다.
 - [ ] 웹 요청으로 공유 경로를 바꾸거나 임시 폴더의 파일에 접근할 수 없다.
 - [ ] 한 팀원이 업로드한 파일을 다른 팀원이 목록에서 찾아 내려받았을 때 원본과 내용이 같다.
 - [ ] 탐색기에서 파일명을 바꾸면 서버를 재시작하지 않아도 다음 조회에 새 이름이 표시된다.
@@ -160,7 +162,7 @@ Set-Location 'C:\file-sharing-server'
 [streams]: https://nodejs.org/api/stream.html
 [multipart]: https://github.com/fastify/fastify-multipart
 [paths]: https://learn.microsoft.com/ko-kr/dotnet/standard/io/file-path-formats
-[env]: https://nodejs.org/api/process.html#processenv
+[argv]: https://nodejs.org/api/process.html#processargv
 [fs]: https://nodejs.org/api/fs.html
 [owasp]: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
 [names]: https://learn.microsoft.com/ko-kr/windows/win32/fileio/naming-a-file
