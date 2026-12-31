@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087968">
+  <title>팀 파일함</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/client.js" defer></script>
+</head>
+<body>
+  <noscript>팀 파일함을 사용하려면 브라우저에서 JavaScript를 활성화해 주세요.</noscript>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="eye" viewBox="0 0 24 24">
+      <path d="M2 12c5-10 15-10 20 0-5 10-15 10-20 0Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="eye-off" viewBox="0 0 24 24">
+      <path d="m3 3 18 18M10 5.4c4-1 9 1 12 6.6a18 18 0 0 1-3 4M6 7a15 15 0 0 0-4 5c3 6 9 9 15 5M10 10a3 3 0 0 0 4 4"/>
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M12 4v16m-6-6 6 6 6-6"/>
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>
+    </symbol>
+    <symbol id="folder-art" viewBox="0 0 200 146">
+      <defs>
+        <linearGradient id="front" x1="0" y1="0" x2=".8" y2="1">
+          <stop stop-color="#5de1b9"/><stop offset="1" stop-color="#0ca985"/>
+        </linearGradient>
+        <linearGradient id="back" x2="0" y2="1">
+          <stop stop-color="#13a383"/><stop offset="1" stop-color="#087667"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="102" cy="128" rx="73" ry="7" fill="#094d48" opacity=".09"/>
+      <path fill="#29ba96" d="M24 57q-1 9-9 10 8 1 9 10 1-9 9-10-8-1-9-10Zm141-42q-1 11-11 12 10 1 11 12 1-11 11-12-10-1-11-12Z"/>
+      <path fill="#ffb755" d="M50 9q-1 8-8 9 7 1 8 9 1-8 8-9-7-1-8-9Zm128 84q-1 7-7 8 6 1 7 8 1-7 7-8-6-1-7-8Z"/>
+      <path fill="url(#back)" d="M37 49q-1-9 8-9h33l12 12h57q7 0 8 8l5 58q0 10-10 10H54q-9 0-10-9Z"/>
+      <g transform="rotate(-12 93 60)">
+        <rect x="59" y="25" width="66" height="80" rx="7" fill="#ffbf5d"/>
+        <rect x="67" y="34" width="50" height="29" rx="3" fill="#ffecbe"/>
+        <path d="m67 56 12-11 11 10 9-7 18 15H67Z" fill="#ff9e3c"/>
+        <circle cx="106" cy="41" r="4" fill="#ffb040"/>
+      </g>
+      <g transform="rotate(12 120 62)">
+        <path fill="white" stroke="#c3ded8" d="M93 17h38l18 18v64H86V24q0-7 7-7Z"/>
+        <path fill="#b6ded8" d="M131 17v12q0 6 6 6h12Z"/>
+        <path stroke="#a4bcca" stroke-width="4" stroke-linecap="round" d="M98 33h15m-15 11h37M98 55h27"/>
+      </g>
+      <path fill="#087969" opacity=".25" d="M46 75h111l-7 48H46Z"/>
+      <path fill="url(#front)" stroke="#0faf8d" d="M43 119 52 71q1-8 10-8h99q9 0 7 9l-10 48q-2 8-10 8H52q-10 0-9-9Z"/>
+      <path d="M102 108l4-25m-11 9 11-9 8 9" fill="none" stroke="#edfffb" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+    </symbol>
+  </svg>
+
+  <main id="login" hidden>
+    <div class="welcome">
+      <svg class="art" aria-hidden="true"><use href="#folder-art"/></svg>
+    </div>
+    <form id="login-form" method="post">
+      <h1>팀 파일함</h1>
+      <p>팀 접근 키를 입력해 공유 파일을 확인하세요.</p>
+      <label for="key">팀 접근 키</label>
+      <div class="field">
+        <input id="key" type="password" autocomplete="current-password" required maxlength="256" placeholder="접근 키 입력">
+        <button class="icon-button" type="button" id="reveal" aria-label="접근 키 표시">
+          <svg aria-hidden="true"><use href="#eye"/></svg>
+        </button>
+      </div>
+      <p id="login-error" role="alert"></p>
+      <button class="primary" type="submit">로그인
+        <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </button>
+    </form>
+  </main>
+
+  <div id="workspace" hidden>
+    <header>
+      <div class="container">
+        <h1><img src="/logo.svg" width="34" height="34" alt="">팀 파일함</h1>
+        <button id="logout">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M10 4H5q-2 0-2 2v12q0 2 2 2h5m6-13 5 5-5 5m-7-5h12"/>
+          </svg>
+          로그아웃
+        </button>
+      </div>
+    </header>
+    <main class="container">
+      <section id="upload" aria-label="파일 업로드">
+        <svg class="art" aria-hidden="true"><use href="#folder-art"/></svg>
+        <div id="drop-text">
+          <h2>파일을 여기에 끌어다 놓으세요</h2>
+          <p id="limits"></p>
+        </div>
+        <input id="picker" type="file" multiple hidden>
+        <button class="primary" id="select" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 16V3m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+          </svg>
+          파일 선택
+        </button>
+        <div id="transfer" hidden>
+          <h2 id="upload-name"></h2>
+          <progress max="100" value="0" aria-label="업로드 진행률"></progress>
+          <p id="upload-status" role="status"></p>
+        </div>
+        <button id="cancel" class="secondary" hidden>전송 취소</button>
+      </section>
+
+      <div class="toolbar">
+        <h2>전체 파일 <span id="count"></span></h2>
+        <div class="field">
+          <svg aria-hidden="true"><use href="#search"/></svg>
+          <input type="search" id="search-name" aria-label="파일명 검색" placeholder="파일명 검색">
+        </div>
+        <button class="secondary icon-button" id="refresh" aria-label="새로고침" title="새로고침">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20 4v6h-6M4 20v-6h6M4.5 9a8 8 0 0 1 14-2l1.5 3M4 14l2 3a8 8 0 0 0 13.5-2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="list">
+        <table aria-label="공유 파일 목록">
+          <thead>
+            <tr>
+              <th scope="col"><button data-sort="name">파일명<svg aria-hidden="true"><use href="#arrow"/></svg></button></th>
+              <th scope="col"><button data-sort="size">크기<svg aria-hidden="true"><use href="#arrow"/></svg></button></th>
+              <th scope="col" aria-sort="descending"><button data-sort="mtime">수정한 날짜<svg aria-hidden="true"><use href="#arrow"/></svg></button></th>
+              <th scope="col">다운로드</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" role="status"></div>
+      </div>
+    </main>
+    <div id="notice" role="status" hidden>
+      <span></span>
+      <button class="icon-button" aria-label="알림 닫기">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <template id="row">
+    <tr>
+      <td>
+        <div class="file">
+          <span class="type" aria-hidden="true"></span>
+          <bdi></bdi>
+        </div>
+      </td>
+      <td class="size"></td>
+      <td class="date"></td>
+      <td><button class="icon-button"><svg aria-hidden="true"><use href="#download"/></svg></button></td>
+    </tr>
+  </template>
+</body>
+</html>

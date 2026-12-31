@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<service>
+  <id>FileSharing</id>
+  <name>Team File Sharing</name>
+  <executable>C:\Program Files\nodejs\node.exe</executable>
+  <arguments>--env-file="%BASE%\.env" "%BASE%\app\server.js" --shared-dir "D:\팀 자료\공유"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="10 sec"/>
+  <serviceaccount>
+    <domain>NT AUTHORITY</domain>
+    <user>LocalService</user>
+  </serviceaccount>
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll-by-size"/>
+</service>

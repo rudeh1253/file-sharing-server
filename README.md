@@ -1,11 +1,40 @@
 # File Sharing Server
 
-사내 한 팀이 웹 브라우저에서 파일을 업로드하고, 목록을 조회하고, 다운로드할 수 있도록 설계한 서비스다.
+사내 한 팀이 브라우저에서 파일을 올리고, 검색하고, 내려받는 서비스다.
+Node.js와 Fastify가 같은 프로세스에서 웹 화면과 API를 제공한다.
 
 서버 관리자가 Node.js 실행 시 `--shared-dir` 인자로 [공유 폴더를 지정](docs/file-sharing-service.md#공유-폴더-지정)하면
 팀원은 그 폴더의 기존 파일과 웹으로 올린 파일을 함께 볼 수 있다.
-[서비스 설계안](docs/file-sharing-service.md)에서 Node.js 선택 근거, DB 없이 파일을 관리하는 방식과
-Windows 11에서의 상시 운영 방안을 설명한다.
+목록을 새로고침하면 탐색기에서 변경한 파일명도 바로 반영된다.
+
+## 실행하기
+
+Node.js 24 이상과 읽기·쓰기가 가능한 기존 공유 폴더를 준비한다. 아래는 저장소 루트에서 실행하는 PowerShell 예시다.
+
+```powershell
+npm ci
+npm run build
+
+# 최초 1회만 실행한다. 만들어진 .env는 관리자와 서버 계정만 읽을 수 있게 보관한다.
+$key = node -p "require('node:crypto').randomBytes(32).toString('base64url')"
+New-Item -ItemType File -Path .env -Value "TEAM_KEY=$key"
+
+node --env-file=.env .\app\server.js --shared-dir "D:\팀 자료\공유"
+```
+
+[로컬 화면](http://127.0.0.1:3000/)에서 `.env`의 `TEAM_KEY` 값으로 로그인한다.
+환경 변수에 접근 키를 이미 설정했다면 `npm start -- --shared-dir "D:\팀 자료\공유"`로도 실행할 수 있다.
+서버는 공유 폴더를 자동 생성하지 않는다. 파일당 기본 업로드 한도는 1 GiB다.
+
+**다른 PC에서 이용하려면** [접속 주소와 HTTPS 설정](docs/file-sharing-service.md#실행-설정)을 먼저 확인한다.
+Windows 11에서는 [WinSW 등록 절차](docs/file-sharing-service.md#winsw-서비스-등록-예시)와
+[서비스 설정 파일](FileSharing.example.xml)을 사용한다.
+
+## 테스트
+
+`npm test`는 빌드한 뒤 Node.js 테스트 러너로 CLI, 저장소, HTTP API를 검증한다.
+테스트는 임시 폴더와 로컬 포트를 사용하며 운영용 공유 폴더나 접근 키가 필요 없다.
+배포 장비에서 확인할 내용은 [운영 점검 목록](docs/file-sharing-service.md#구현-후-확인할-사항)을 참고한다.
 
 ## 코딩 에이전트 설정
 

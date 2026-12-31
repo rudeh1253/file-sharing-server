@@ -1,0 +1,24 @@
+{
+  "name": "file-sharing-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc && node --input-type=module -e \"import { cp } from 'node:fs/promises'; await cp('public', 'app/public', { recursive: true })\"",
+    "start": "node app/server.js",
+    "test": "npm run build && node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/multipart": "^10.1.10",
+    "content-disposition": "^3.1.0",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
